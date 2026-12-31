@@ -1333,6 +1333,7 @@ void ConfigManager::process_app_config(tl_object_ptr<telegram_api::JSONValue> &c
   string premium_bot_username;
   string premium_invoice_slug;
   bool is_premium_available = false;
+  bool stars_purchase_blocked = false;
   vector<string> fragment_prefixes;
   int32 transcribe_audio_trial_weekly_number = 0;
   int32 transcribe_audio_trial_duration_max = 0;
@@ -1518,7 +1519,7 @@ void ConfigManager::process_app_config(tl_object_ptr<telegram_api::JSONValue> &c
        "getfile_experimental_params", "giveaway_gifts_purchase_available", "groupcall_video_participants_max",
        "ios_display_passkeys", "message_animated_emoji_max", "qr_login_camera", "qr_login_code",
        "round_video_recorder_2_allowed", "stargifts_blocked", "starref_connect_allowed", "starref_program_allowed",
-       "stars_purchase_blocked", "stars_rating_learnmore_url", "stickers_emoji_cache_time",
+       "stars_rating_learnmore_url", "stickers_emoji_cache_time",
        "stories_export_nopublic_link", "stories_posting", "stories_venue_search_username", "story_expire_period",
        "test", "ton_suggested_post_amount_max", "ton_suggested_post_amount_min", "ton_topup_url",
        "upload_max_fileparts_default",
@@ -1822,6 +1823,10 @@ void ConfigManager::process_app_config(tl_object_ptr<telegram_api::JSONValue> &c
       }
       if (key == "premium_invoice_slug") {
         premium_invoice_slug = get_json_value_string(std::move(key_value->value_), key);
+        continue;
+      }
+      if (key == "stars_purchase_blocked") {
+        stars_purchase_blocked = get_json_value_bool(std::move(key_value->value_), key);
         continue;
       }
       if (key == "premium_purchase_blocked") {
@@ -2213,6 +2218,7 @@ void ConfigManager::process_app_config(tl_object_ptr<telegram_api::JSONValue> &c
   options.set_option_boolean("show_gift_resale_gram_filter", show_gift_resale_gram_filter);
   options.set_option_boolean("select_gift_resale_gram_filter_by_default", select_gift_resale_gram_filter_by_default);
 
+  options.set_option_boolean("stars_purchase_blocked", stars_purchase_blocked);
   if (!is_premium_available) {
     premium_bot_username.clear();  // just in case
     premium_invoice_slug.clear();  // just in case
